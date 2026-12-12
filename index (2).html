@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b0a12">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%230b0a12'/><text y='.88em' x='12' font-size='72'>🎙️</text></svg>">
+<title>Snow White Voice Studio</title>
+<style>
+  :root{--bg:#0b0a12;--card:#141221;--card2:rgba(255,255,255,.045);--border:rgba(255,255,255,.12);--accent:#c84bff;--cyan:#38d9ff;--green:#2ee59d;--red:#ff4d6d;--amber:#ffb703;--text:#f3f1fa;--muted:#9c96b3}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,sans-serif;min-height:100dvh}
+  .wrap{max-width:640px;margin:0 auto;padding:12px 12px 84px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;position:sticky;top:0;z-index:20;background:rgba(11,10,18,.92);backdrop-filter:blur(10px);padding:8px 2px;border-bottom:1px solid rgba(255,255,255,.06)}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px}
+  .status-pill{display:flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:700;background:var(--card);border:1px solid var(--border);cursor:pointer}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--amber)}
+  .dot.on{background:var(--green);box-shadow:0 0 8px var(--green)}
+  .dot.off{background:var(--red)}
+  .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+  .tab{padding:10px 4px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--muted);font-weight:700;font-size:12px;cursor:pointer;text-align:center}
+  .tab.active{background:rgba(200,75,255,.22);border-color:var(--accent);color:#fff}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:13px;display:flex;flex-direction:column;gap:11px}
+  .pane{display:none}.pane.active{display:flex;flex-direction:column;gap:12px}
+  .lbl{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;color:var(--cyan);display:flex;justify-content:space-between;align-items:center}
+  .hint{font-size:11px;color:var(--muted);font-weight:500;text-transform:none;letter-spacing:0}
+  textarea,input[type=text],input[type=password],select{width:100%;background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:11px;color:#fff;padding:10px 11px;font-size:13.5px;font-family:inherit;line-height:1.45}
+  textarea{resize:vertical}
+  select option{background:#171426;color:#fff}
+  .pills{display:flex;flex-wrap:wrap;gap:6px}
+  .pill{background:rgba(255,255,255,.06);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:7px 11px;font-size:12px;font-weight:600;cursor:pointer}
+  .pill.active{background:rgba(200,75,255,.30);border-color:var(--accent);color:#fff}
+  .srow{display:grid;grid-template-columns:122px 1fr 44px;align-items:center;gap:8px;font-size:12px}
+  .srow span{text-align:right;color:var(--cyan);font-weight:700}
+  input[type=range]{width:100%;accent-color:var(--cyan)}
+  .chk-row{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#dcd7ef;cursor:pointer}
+  .go-btn{width:100%;padding:13px;border:none;border-radius:13px;background:linear-gradient(135deg,#8b3dff,#d938c7);color:#fff;font-size:14.5px;font-weight:800;cursor:pointer;box-shadow:0 4px 18px rgba(200,75,255,.30)}
+  .go-btn.sec{background:rgba(56,217,255,.15);border:1px solid rgba(56,217,255,.4);box-shadow:none;color:var(--cyan)}
+  .go-btn:disabled{opacity:.52;cursor:wait}
+  .out-box{display:none;flex-direction:column;gap:9px;background:rgba(56,217,255,.06);border:1px solid rgba(56,217,255,.28);border-radius:14px;padding:12px}
+  .btn-row{display:flex;flex-wrap:wrap;gap:6px}
+  .mini-btn{background:rgba(255,255,255,.09);color:#fff;border:1px solid var(--border);border-radius:999px;padding:6px 11px;font-size:11.5px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+  .mini-btn.accent{background:rgba(200,75,255,.25);border-color:var(--accent)}
+  .mini-btn.green{background:rgba(46,229,157,.18);border-color:var(--green);color:var(--green)}
+  audio{width:100%;height:40px;border-radius:10px}
+  .item-card{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:7px;font-size:12.5px}
+  .item-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .modal-bg{position:fixed;inset:0;background:rgba(5,4,10,.80);backdrop-filter:blur(6px);z-index:50;display:none;align-items:center;justify-content:center;padding:16px}
+  .modal-bg.open{display:flex}
+  .modal{background:#171426;border:1px solid var(--border);border-radius:18px;padding:16px;width:100%;max-width:440px;display:flex;flex-direction:column;gap:11px}
+  #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:rgba(15,12,25,.96);border:1px solid var(--cyan);color:#fff;padding:8px 15px;border-radius:999px;font-size:12px;font-weight:600;z-index:60;opacity:0;pointer-events:none;transition:opacity .22s;max-width:92vw;text-align:center}
+  #toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">❄️ Snow White Voice <span style="font-size:10px;color:var(--muted);font-weight:700">v1.0</span></div>
+    <button class="status-pill" id="btnOpenServer"><span class="dot" id="srvDot"></span><span id="srvStatusTxt">⚙️ Server</span></button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-t="speak">🎙️ Speak</button>
+    <button class="tab" data-t="scene">🎬 Scene</button>
+    <button class="tab" data-t="story">📖 Story</button>
+    <button class="tab" data-t="vault">⭐ Vault</button>
+  </div>
+
+  <!-- TAB 1: SPEAK LINE -->
+  <div class="pane active" id="pane-speak">
+    <div class="card">
+      <div class="lbl">Dialogue Line <span class="hint">Use ... or , for pauses</span></div>
+      <textarea id="txtSingle" rows="3">Don't... say anything. I know that look.</textarea>
+      <div class="btn-row">
+        <button class="mini-btn" id="btnInsEllipsis">+ Pause (...)</button>
+        <button class="mini-btn" id="btnInsDash">+ Break (—)</button>
+        <button class="mini-btn" id="btnClearTxt">Clear</button>
+      </div>
+
+      <div class="lbl">Mood Style</div>
+      <div class="pills" id="moodPills"></div>
+
+      <div class="lbl">Optional Acting Note <span class="hint">Keep short: 2–3 words</span></div>
+      <input id="customCue" type="text" placeholder="e.g. warm, teasing   (leave blank for preset)" />
+
+      <details>
+        <summary style="font-size:12px;color:var(--muted);font-weight:700;cursor:pointer">🎛️ Voice &amp; Audio Settings</summary>
+        <div style="display:flex;flex-direction:column;gap:9px;margin-top:10px">
+          <label class="chk-row"><input type="checkbox" id="chkUseRef" checked> Use mood reference anchor (when preset has one)</label>
+          <div class="srow"><label>Expressiveness</label><input id="cfgSl" type="range" min="1.4" max="2.6" step="0.1" value="1.9"><span id="cfgVal">1.9</span></div>
+          <div class="srow"><label>Audio Crispness</label><input id="stepsSl" type="range" min="8" max="20" step="1" value="15"><span id="stepsVal">15</span></div>
+          <div class="srow"><label>Transfer Format</label>
+            <select id="fmtSel"><option value="mp3" selected>MP3 Fast (Recommended)</option><option value="wav">WAV Lossless (48kHz)</option></select>
+            <span></span>
+          </div>
+        </div>
+      </details>
+
+      <button class="go-btn" id="btnSpeak">🎙️ Speak as Snow White</button>
+
+      <div class="out-box" id="singleOut">
+        <div class="item-top"><b style="color:var(--cyan);font-size:12.5px" id="singleMeta">Ready</b><span style="font-size:11px;color:var(--muted)" id="singleTime"></span></div>
+        <audio id="singleAudio" controls playsinline></audio>
+        <div class="btn-row">
+          <button class="mini-btn accent" id="btnRetake">🔄 Re-take</button>
+          <button class="mini-btn green" id="btnSavePhone">⭐ Save on Phone</button>
+          <button class="mini-btn" id="btnSaveDrive">☁️ Save to Drive</button>
+          <a class="mini-btn" id="btnDownloadOne" download>⬇️ Download</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="histCard" style="display:none">
+      <div class="lbl">Recent Takes (This Session) <button class="mini-btn" id="btnClearHist">Clear</button></div>
+      <div id="histList" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+  </div>
+
+  <!-- TAB 2: SCENE BUILDER -->
+  <div class="pane" id="pane-scene">
+    <div class="card">
+      <div class="lbl">Scene Script <span class="hint">One line each · optional [Mood]</span></div>
+      <div class="pills" id="sceneTagBtns"></div>
+      <textarea id="txtScene" rows="6">[Pure Snow] Don't... say anything. I know that look.
+[Warm &amp; Sincere] Honestly, I don't know how to do this halfway. Not with you.
+[Warm &amp; Playful] You're impossible, you know that? Just stay right there for a second.</textarea>
+      <div class="srow"><label>Pause Between</label><input id="pauseSl" type="range" min="0.15" max="1.80" step="0.05" value="0.55"><span id="pauseVal">0.55s</span></div>
+      <button class="go-btn" id="btnGenScene">🎬 Generate Scene Line-by-Line</button>
+    </div>
+
+    <div class="card" id="sceneResultCard" style="display:none">
+      <div class="lbl">Stitched Full Scene <span id="sceneTotDur" class="hint"></span></div>
+      <audio id="sceneFullAudio" controls playsinline></audio>
+      <div class="btn-row">
+        <button class="mini-btn" id="btnRestitch">🔗 Update Pauses</button>
+        <button class="mini-btn green" id="btnSaveSceneVault">⭐ Save Scene on Phone</button>
+        <a class="mini-btn" id="btnDlSceneWav" download>⬇️ Scene .wav</a>
+        <a class="mini-btn" id="btnDlTimings" download>⏱️ Timings .json</a>
+      </div>
+      <div class="lbl" style="margin-top:4px">Individual Lines (Re-take any single line!)</div>
+      <div id="sceneLinesList" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: STORY PASSAGE READER (CREATIVE WRITING BRIDGE) -->
+  <div class="pane" id="pane-story">
+    <div class="card">
+      <div class="lbl">Paste Creative Writing Passage <span class="hint">Auto-reads "quoted dialogue"</span></div>
+      <textarea id="txtStory" rows="6">She stopped in the doorway, one hand resting lightly against the frame while she studied your face. "Don't give me 'it's nothing,'" Snow said quietly, her brow furrowing. "You walked in at two in the morning trying to keep your sleeve out of the light." After a long breath, her voice softened. "Just... sit down on the couch and let me look at it."</textarea>
+      <button class="go-btn sec" id="btnExtractQuotes">🔍 Find Snow's Quoted Dialogue</button>
+    </div>
+
+    <div class="card" id="storyQuotesCard" style="display:none">
+      <div class="lbl">Extracted Dialogue <span id="storyCount" class="hint"></span></div>
+      <div id="storyQuotesList" style="display:flex;flex-direction:column;gap:8px"></div>
+      <button class="go-btn" id="btnSpeakStory">▶️ Generate &amp; Play Checked Quotes</button>
+      <div class="out-box" id="storyOut">
+        <div class="item-top"><b style="color:var(--cyan);font-size:12.5px" id="storyPlayStatus">Playing…</b><a class="mini-btn" id="btnDlStoryWav" download>⬇️ Save Story Audio .wav</a></div>
+        <audio id="storyAudio" controls playsinline></audio>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: OFFLINE PHONE VAULT -->
+  <div class="pane" id="pane-vault">
+    <div class="card">
+      <div class="lbl">Offline Phone Vault <span class="hint">Saved privately on your device</span></div>
+      <div class="btn-row">
+        <button class="mini-btn accent" id="btnImportAudio">📂 Import Audio from Phone (.wav/.mp3)</button>
+        <input type="file" id="importFileIn" accept="audio/*" multiple style="display:none">
+      </div>
+      <div id="vaultEmpty" style="font-size:12.5px;color:var(--muted);line-height:1.5;padding:6px 0">
+        No saved clips yet. Tap <b>⭐ Save on Phone</b> after generating any line — or tap <b>📂 Import Audio</b> to test right now with any <code>.wav</code> from your Drive!
+      </div>
+      <div id="vaultList" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SERVER SETTINGS MODAL -->
+<div class="modal-bg" id="srvModal">
+  <div class="modal">
+    <div class="item-top">
+      <b style="font-size:15px">🔌 GPU Voice Server Connection</b>
+      <button class="mini-btn" id="btnCloseModal">✕</button>
+    </div>
+    <div style="font-size:12px;color:var(--muted);line-height:1.45">
+      Paste your permanent <b>ngrok</b> (or Kaggle/Colab) server link once. Saved permanently on your phone!
+    </div>
+    <div class="lbl">Server URL</div>
+    <input id="srvUrlIn" type="text" placeholder="https://your-name.ngrok-free.dev" />
+    <div class="lbl">Optional Security PIN <span class="hint">(if you set one)</span></div>
+    <input id="srvPinIn" type="password" placeholder="Optional" />
+    <div class="btn-row" style="justify-content:flex-end;margin-top:4px">
+      <button class="mini-btn" id="btnPingSrv">📡 Test Connection</button>
+      <button class="mini-btn green" id="btnSaveSrv">💾 Save &amp; Connect</button>
+    </div>
+    <div id="srvPingMsg" style="font-size:12px;color:var(--muted)"></div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const MOODS = [
+  { name: "Pure Snow (Natural)", short: "Pure Snow", cue: "" },
+  { name: "Firm & Sharp", short: "Firm", cue: "Firm, sharp, exasperated" },
+  { name: "Warm & Sincere", short: "Sincere", cue: "Warm, sincere, gentle" },
+  { name: "Soft & Vulnerable", short: "Soft", cue: "Soft, quiet, tender" },
+  { name: "Warm & Playful", short: "Playful", cue: "Warm, lightly amused, fond" },
+  { name: "Calm & Business", short: "Business", cue: "Calm, poised, matter-of-fact" },
+  { name: "Worried & Tired", short: "Worried", cue: "Worried, tired, quiet concern" },
+  { name: "Quiet & Intimate", short: "Intimate", cue: "Quiet, personal, earnest" },
+];
+
+let selectedMood = MOODS[0].name;
+let lastSingle = null;
+let sceneItems = [];
+let storyItems = [];
+let sessionHistory = [];
+let serverUrl = (localStorage.getItem('sw_voice_url') || '').replace(/\/+$/, '');
+let serverPin = localStorage.getItem('sw_voice_pin') || '';
+
+function toast(m) {
+  const t = document.getElementById('toast');
+  t.textContent = m; t.classList.add('show');
+  clearTimeout(t._id); t._id = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// === TABS ===
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.pane').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  document.getElementById('pane-' + b.dataset.t).classList.add('active');
+}));
+
+// === INIT MOOD PILLS & SLIDERS ===
+const mp = document.getElementById('moodPills');
+const stb = document.getElementById('sceneTagBtns');
+MOODS.forEach(m => {
+  const b = document.createElement('button');
+  b.className = 'pill' + (m.name === selectedMood ? ' active' : '');
+  b.textContent = m.name;
+  b.onclick = () => {
+    selectedMood = m.name;
+    document.querySelectorAll('#moodPills .pill').forEach(x => x.classList.toggle('active', x.textContent === m.name));
+  };
+  mp.append(b);
+
+  const sb = document.createElement('button');
+  sb.className = 'mini-btn';
+  sb.textContent = '+ [' + m.short + ']';
+  sb.onclick = () => {
+    const bx = document.getElementById('txtScene');
+    const pre = bx.value && !bx.value.endsWith('\n') ? '\n' : '';
+    bx.value += pre + '[' + m.name + '] ';
+    bx.focus();
+  };
+  stb.append(sb);
+});
+
+[['cfgSl','cfgVal',''],['stepsSl','stepsVal',''],['pauseSl','pauseVal','s']].forEach(([i,v,u]) => {
+  document.getElementById(i).addEventListener('input', e => document.getElementById(v).textContent = e.target.value + u);
+});
+
+function insertAtCursor(el, str) {
+  const s = el.selectionStart ?? el.value.length, e = el.selectionEnd ?? el.value.length;
+  el.value = el.value.slice(0, s) + str + el.value.slice(e);
+  el.selectionStart = el.selectionEnd = s + str.length;
+  el.focus();
+}
+document.getElementById('btnInsEllipsis').onclick = () => insertAtCursor(document.getElementById('txtSingle'), '... ');
+document.getElementById('btnInsDash').onclick = () => insertAtCursor(document.getElementById('txtSingle'), ' — ');
+document.getElementById('btnClearTxt').onclick = () => { document.getElementById('txtSingle').value = ''; document.getElementById('txtSingle').focus(); };
+
+// === SERVER CONNECTION ===
+function apiHeaders(isJson = true) {
+  const h = { 'ngrok-skip-browser-warning': 'true' };
+  if (isJson) h['Content-Type'] = 'application/json';
+  if (serverPin) h['X-Voice-Pin'] = serverPin;
+  return h;
+}
+function setSrvBadge(state, txt) {
+  const dot = document.getElementById('srvDot');
+  dot.className = 'dot ' + (state === 'on' ? 'on' : state === 'off' ? 'off' : '');
+  document.getElementById('srvStatusTxt').textContent = txt;
+}
+async function pingServer(silent = true) {
+  if (!serverUrl) { setSrvBadge('wait', '⚙️ Set Server'); return false; }
+  try {
+    const r = await fetch(serverUrl + '/health', { headers: apiHeaders(false), signal: AbortSignal.timeout(5000) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    setSrvBadge('on', 'GPU Live');
+    if (!silent) document.getElementById('srvPingMsg').textContent = `✅ Connected! (${d.model || 'VoxCPM2'} · ${d.sr || 48000} Hz)`;
+    return true;
+  } catch (e) {
+    setSrvBadge('off', 'GPU Sleeping');
+    if (!silent) document.getElementById('srvPingMsg').textContent = '❌ Server asleep or unreachable (' + e.message + ')';
+    return false;
+  }
+}
+
+document.getElementById('btnOpenServer').onclick = () => {
+  document.getElementById('srvUrlIn').value = serverUrl;
+  document.getElementById('srvPinIn').value = serverPin;
+  document.getElementById('srvPingMsg').textContent = '';
+  document.getElementById('srvModal').classList.add('open');
+};
+document.getElementById('btnCloseModal').onclick = () => document.getElementById('srvModal').classList.remove('open');
+document.getElementById('btnPingSrv').onclick = async () => {
+  serverUrl = document.getElementById('srvUrlIn').value.trim().replace(/\/+$/, '');
+  serverPin = document.getElementById('srvPinIn').value.trim();
+  document.getElementById('srvPingMsg').textContent = '⏳ Testing connection…';
+  await pingServer(false);
+};
+document.getElementById('btnSaveSrv').onclick = async () => {
+  serverUrl = document.getElementById('srvUrlIn').value.trim().replace(/\/+$/, '');
+  serverPin = document.getElementById('srvPinIn').value.trim();
+  localStorage.setItem('sw_voice_url', serverUrl);
+  localStorage.setItem('sw_voice_pin', serverPin);
+  document.getElementById('srvPingMsg').textContent = '⏳ Saving & testing…';
+  const ok = await pingServer(false);
+  if (ok) { toast('✅ Server connected!'); setTimeout(() => document.getElementById('srvModal').classList.remove('open'), 600); }
+};
+
+// === CORE BACKEND SYNTHESIS CALL ===
+async function callSpeakApi(text, mood, customCue = '') {
+  if (!serverUrl) {
+    document.getElementById('btnOpenServer').click();
+    throw new Error('Set your GPU Server URL first (tap ⚙️ Server).');
+  }
+  const fmt = document.getElementById('fmtSel').value;
+  const r = await fetch(serverUrl + '/speak', {
+    method: 'POST',
+    headers: apiHeaders(true),
+    body: JSON.stringify({
+      text: text.trim(),
+      mood: mood || selectedMood,
+      custom_cue: customCue,
+      use_ref: document.getElementById('chkUseRef').checked,
+      cfg: parseFloat(document.getElementById('cfgSl').value),
+      steps: parseInt(document.getElementById('stepsSl').value),
+      format: fmt,
+    })
+  });
+  if (!r.ok) {
+    let msg = 'HTTP ' + r.status;
+    try { const j = await r.json(); msg = j.detail || msg; } catch {}
+    throw new Error(msg);
+  }
+  const dur = parseFloat(r.headers.get('X-Audio-Duration') || '0');
+  const elapsed = parseFloat(r.headers.get('X-Gen-Seconds') || '0');
+  const clipId = r.headers.get('X-Clip-Id') || '';
+  const blob = await r.blob();
+  const url = URL.createObjectURL(blob);
+  setSrvBadge('on', 'GPU Live');
+  return { blob, url, dur, elapsed, clipId, fmt, text: text.trim(), mood: customCue || mood };
+}
+
+// === WEB AUDIO API STITCHER (CLIENT-SIDE SCENE MIXING IN 0.05s!) ===
+function encodeWavMono(samples, sr) {
+  const buf = new ArrayBuffer(44 + samples.length * 2);
+  const v = new DataView(buf);
+  const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  ws(0, 'RIFF'); v.setUint32(4, 36 + samples.length * 2, true);
+  ws(8, 'WAVE'); ws(12, 'fmt '); v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true);
+  v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  ws(36, 'data'); v.setUint32(40, samples.length * 2, true);
+  let off = 44;
+  for (let i = 0; i < samples.length; i++, off += 2) {
+    const s = Math.max(-1, Math.min(1, samples[i]));
+    v.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+  }
+  return new Blob([buf], { type: 'audio/wav' });
+}
+
+let sharedAC = null;
+function getAC() {
+  if (!sharedAC) { const C = window.AudioContext || window.webkitAudioContext; sharedAC = new C(); }
+  if (sharedAC.state === 'suspended') sharedAC.resume().catch(() => {});
+  return sharedAC;
+}
+
+async function stitchClipsToWav(items, pauseSec) {
+  const ac = getAC();
+  const decoded = [];
+  for (const it of items) {
+    const ab = await it.blob.arrayBuffer();
+    decoded.push(await ac.decodeAudioData(ab.slice(0)));
+  }
+  const sr = decoded[0].sampleRate;
+  const gapLen = Math.round(pauseSec * sr);
+  let totalLen = gapLen * Math.max(0, decoded.length - 1);
+  decoded.forEach(d => totalLen += d.length);
+  const out = new Float32Array(totalLen);
+  const timings = [];
+  let pos = 0;
+  decoded.forEach((buf, idx) => {
+    const ch = buf.getChannelData(0);
+    out.set(ch, pos);
+    const dur = buf.length / sr;
+    timings.push({ t: +(pos / sr).toFixed(2), dur: +dur.toFixed(2), mood: items[idx].mood, text: items[idx].text });
+    pos += buf.length + (idx < decoded.length - 1 ? gapLen : 0);
+  });
+  return { blob: encodeWavMono(out, sr), totalDur: totalLen / sr, timings };
+}
+
+// === TAB 1: SPEAK HANDLERS ===
+async function runSingleSpeak(text, mood, customCue) {
+  const btn = document.getElementById('btnSpeak');
+  const rt = document.getElementById('btnRetake');
+  btn.disabled = true; rt.disabled = true;
+  btn.textContent = '⏳ Snow White is speaking…';
+  try {
+    const res = await callSpeakApi(text, mood, customCue);
+    lastSingle = res;
+    document.getElementById('singleOut').style.display = 'flex';
+    document.getElementById('singleMeta').textContent = `✅ ${res.mood} · ${res.dur ? res.dur.toFixed(2)+'s' : 'Ready'}`;
+    document.getElementById('singleTime').textContent = res.elapsed ? `gen ${res.elapsed.toFixed(1)}s` : '';
+    const aud = document.getElementById('singleAudio');
+    aud.src = res.url;
+    aud.play().catch(() => {});
+    const safeSlug = text.slice(0, 24).replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '') || 'line';
+    const dl = document.getElementById('btnDownloadOne');
+    dl.href = res.url;
+    dl.download = `Snow_${safeSlug}.${res.fmt}`;
+    document.getElementById('btnSaveDrive').disabled = !res.clipId;
+    document.getElementById('btnSaveDrive').textContent = '☁️ Save to Drive';
+
+    sessionHistory.unshift({ ...res, id: Date.now() });
+    if (sessionHistory.length > 15) sessionHistory.pop();
+    renderHistory();
+  } catch (e) {
+    toast('❌ ' + e.message);
+  } finally {
+    btn.disabled = false; rt.disabled = false;
+    btn.textContent = '🎙️ Speak as Snow White';
+  }
+}
+
+document.getElementById('btnSpeak').onclick = () => {
+  const t = document.getElementById('txtSingle').value.trim();
+  if (!t) return toast('Type a line first!');
+  runSingleSpeak(t, selectedMood, document.getElementById('customCue').value.trim());
+};
+document.getElementById('btnRetake').onclick = () => {
+  const t = document.getElementById('txtSingle').value.trim();
+  if (t) runSingleSpeak(t, selectedMood, document.getElementById('customCue').value.trim());
+};
+
+document.getElementById('btnSaveDrive').onclick = async () => {
+  if (!lastSingle?.clipId || !serverUrl) return;
+  const b = document.getElementById('btnSaveDrive');
+  b.disabled = true; b.textContent = '⏳ Saving…';
+  try {
+    const r = await fetch(serverUrl + '/save_drive', {
+      method: 'POST', headers: apiHeaders(true),
+      body: JSON.stringify({ clip_id: lastSingle.clipId, text: lastSingle.text, mood: lastSingle.mood })
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || 'Error');
+    b.textContent = '✅ Archived in Drive';
+    toast('☁️ Saved lossless WAV to Drive!');
+  } catch (e) {
+    b.disabled = false; b.textContent = '☁️ Save to Drive';
+    toast('❌ ' + e.message);
+  }
+};
+
+function renderHistory() {
+  const card = document.getElementById('histCard');
+  const list = document.getElementById('histList');
+  card.style.display = sessionHistory.length ? 'flex' : 'none';
+  list.innerHTML = '';
+  sessionHistory.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'item-card';
+    div.innerHTML = `<div class="item-top"><b style="color:var(--cyan)">${item.mood}</b><span class="hint">${item.dur ? item.dur.toFixed(2)+'s' : ''}</span></div><div>"${item.text}"</div>`;
+    const aud = document.createElement('audio'); aud.controls = true; aud.playsInline = true; aud.src = item.url;
+    const row = document.createElement('div'); row.className = 'btn-row';
+    const sv = document.createElement('button'); sv.className = 'mini-btn green'; sv.textContent = '⭐ Save on Phone';
+    sv.onclick = async () => { await saveClipToVault(item.text, item.mood, item.blob, item.fmt); sv.textContent = '✅ Saved'; };
+    row.append(sv);
+    div.append(aud, row);
+    list.append(div);
+  });
+}
+document.getElementById('btnClearHist').onclick = () => { sessionHistory = []; renderHistory(); };
+
+// === TAB 2: SCENE BUILDER HANDLERS ===
+function parseSceneLines(raw) {
+  return raw.split('\n').map(l => l.trim()).filter(Boolean).map(ln => {
+    const m = ln.match(/^\[([^\]]+)\]\s*(.+)$/);
+    if (!m) return { mood: selectedMood, customCue: '', text: ln };
+    const tag = m[1].trim(), spoken = m[2].trim();
+    const hit = MOODS.find(x => x.name.toLowerCase().includes(tag.toLowerCase()) || tag.toLowerCase().includes(x.short.toLowerCase()));
+    return hit ? { mood: hit.name, customCue: '', text: spoken } : { mood: 'Pure Snow (Natural)', customCue: tag, text: spoken };
+  });
+}
+
+async function rebuildStitchedScene() {
+  if (!sceneItems.length) return;
+  const pause = parseFloat(document.getElementById('pauseSl').value);
+  const { blob, totalDur, timings } = await stitchClipsToWav(sceneItems, pause);
+  const url = URL.createObjectURL(blob);
+  document.getElementById('sceneFullAudio').src = url;
+  document.getElementById('sceneTotDur').textContent = `${totalDur.toFixed(1)}s total`;
+  const dlW = document.getElementById('btnDlSceneWav');
+  dlW.href = url; dlW.download = `Snow_Scene_${Date.now()}.wav`;
+  const tUrl = URL.createObjectURL(new Blob([JSON.stringify({ total_dur: +totalDur.toFixed(2), lines: timings }, null, 2)], { type: 'application/json' }));
+  const dlT = document.getElementById('btnDlTimings');
+  dlT.href = tUrl; dlT.download = `Snow_Scene_Timings_${Date.now()}.json`;
+  window._lastSceneWavBlob = blob;
+}
+
+function renderSceneLines() {
+  const list = document.getElementById('sceneLinesList');
+  list.innerHTML = '';
+  sceneItems.forEach((it, idx) => {
+    const div = document.createElement('div');
+    div.className = 'item-card';
+    const top = document.createElement('div'); top.className = 'item-top';
+    top.innerHTML = `<b style="color:var(--cyan)">Line ${idx+1} · ${it.customCue || it.mood}</b><span class="hint">${it.dur ? it.dur.toFixed(2)+'s' : ''}</span>`;
+    const txt = document.createElement('div'); txt.textContent = `"${it.text}"`;
+    const aud = document.createElement('audio'); aud.controls = true; aud.playsInline = true; aud.src = it.url;
+    const rt = document.createElement('button'); rt.className = 'mini-btn accent'; rt.textContent = '🔄 Re-take This Line';
+    rt.onclick = async () => {
+      rt.disabled = true; rt.textContent = '⏳…';
+      try {
+        const res = await callSpeakApi(it.text, it.mood, it.customCue);
+        sceneItems[idx] = { ...it, ...res };
+        renderSceneLines();
+        await rebuildStitchedScene();
+        toast(`✅ Line ${idx+1} updated!`);
+      } catch (e) { toast('❌ ' + e.message); }
+      finally { rt.disabled = false; rt.textContent = '🔄 Re-take This Line'; }
+    };
+    div.append(top, txt, aud, rt);
+    list.append(div);
+  });
+}
+
+document.getElementById('btnGenScene').onclick = async () => {
+  const parsed = parseSceneLines(document.getElementById('txtScene').value);
+  if (!parsed.length) return toast('Add at least 1 line!');
+  const btn = document.getElementById('btnGenScene');
+  btn.disabled = true;
+  sceneItems = [];
+  document.getElementById('sceneResultCard').style.display = 'none';
+  try {
+    for (let i = 0; i < parsed.length; i++) {
+      btn.textContent = `⏳ Speaking line ${i+1} of ${parsed.length}…`;
+      const res = await callSpeakApi(parsed[i].text, parsed[i].mood, parsed[i].customCue);
+      sceneItems.push({ ...parsed[i], ...res });
+    }
+    document.getElementById('sceneResultCard').style.display = 'flex';
+    renderSceneLines();
+    await rebuildStitchedScene();
+    document.getElementById('sceneFullAudio').play().catch(() => {});
+    toast('🎬 Full scene ready!');
+  } catch (e) {
+    toast('❌ ' + e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = '🎬 Generate Scene Line-by-Line';
+  }
+};
+document.getElementById('btnRestitch').onclick = async () => { await rebuildStitchedScene(); toast('🔗 Pauses updated!'); };
+document.getElementById('btnSaveSceneVault').onclick = async () => {
+  if (!window._lastSceneWavBlob) return;
+  await saveClipToVault(sceneItems.map(x => x.text).join(' / ').slice(0, 80), 'Full Scene', window._lastSceneWavBlob, 'wav');
+  toast('⭐ Scene saved offline on phone!');
+};
+
+// === TAB 3: STORY PASSAGE QUOTE READER ===
+function guessMoodFromContext(ctx) {
+  const c = ctx.toLowerCase();
+  if (/snap|sharp|glare|angry|cold|stern|frown|furrow/.test(c)) return "Firm & Sharp";
+  if (/whisper|soft|quiet|gentle|murmur|breath/.test(c)) return "Soft & Vulnerable";
+  if (/smil|laugh|teas|amuse|smirk|play/.test(c)) return "Warm & Playful";
+  if (/worr|sigh|tir|nerv|anxi/.test(c)) return "Worried & Tired";
+  if (/warm|sincer|promis|fond/.test(c)) return "Warm & Sincere";
+  return "Pure Snow (Natural)";
+}
+
+document.getElementById('btnExtractQuotes').onclick = () => {
+  const txt = document.getElementById('txtStory').value;
+  const re = /["“]([^"”]{2,600})["”]/g;
+  storyItems = [];
+  let m;
+  while ((m = re.exec(txt)) !== null) {
+    const q = m[1].trim();
+    const ctx = txt.slice(Math.max(0, m.index - 75), Math.min(txt.length, m.index + m[0].length + 75));
+    storyItems.push({ text: q, mood: guessMoodFromContext(ctx), checked: true });
+  }
+  const card = document.getElementById('storyQuotesCard');
+  const list = document.getElementById('storyQuotesList');
+  if (!storyItems.length) { card.style.display = 'none'; return toast('No "quoted lines" found!'); }
+  card.style.display = 'flex';
+  document.getElementById('storyCount').textContent = `${storyItems.length} quote(s) found`;
+  list.innerHTML = '';
+  storyItems.forEach((it, idx) => {
+    const row = document.createElement('div'); row.className = 'item-card';
+    const top = document.createElement('div'); top.className = 'item-top';
+    const chk = document.createElement('input'); chk.type = 'checkbox'; chk.checked = true;
+    chk.onchange = () => it.checked = chk.checked;
+    const sel = document.createElement('select');
+    MOODS.forEach(mm => { const o = document.createElement('option'); o.value = mm.name; o.textContent = mm.name; sel.append(o); });
+    sel.value = it.mood; sel.onchange = () => it.mood = sel.value;
+    top.append(chk, sel);
+    const qdiv = document.createElement('div'); qdiv.textContent = `"${it.text}"`;
+    row.append(top, qdiv);
+    list.append(row);
+  });
+};
+
+document.getElementById('btnSpeakStory').onclick = async () => {
+  const active = storyItems.filter(x => x.checked);
+  if (!active.length) return toast('Check at least 1 quote!');
+  const btn = document.getElementById('btnSpeakStory');
+  btn.disabled = true;
+  document.getElementById('storyOut').style.display = 'flex';
+  const generated = [];
+  try {
+    for (let i = 0; i < active.length; i++) {
+      btn.textContent = `⏳ Speaking quote ${i+1} of ${active.length}…`;
+      document.getElementById('storyPlayStatus').textContent = `Generating ${i+1}/${active.length}: ${active[i].mood}`;
+      const res = await callSpeakApi(active[i].text, active[i].mood, '');
+      generated.push(res);
+    }
+    const { blob, totalDur } = await stitchClipsToWav(generated, 0.45);
+    const url = URL.createObjectURL(blob);
+    document.getElementById('storyAudio').src = url;
+    document.getElementById('storyAudio').play().catch(() => {});
+    document.getElementById('storyPlayStatus').textContent = `✅ Ready (${totalDur.toFixed(1)}s · ${generated.length} lines)`;
+    const dl = document.getElementById('btnDlStoryWav');
+    dl.href = url; dl.download = `Snow_Story_${Date.now()}.wav`;
+  } catch (e) {
+    toast('❌ ' + e.message);
+  } finally {
+    btn.disabled = false; btn.textContent = '▶️ Generate & Play Checked Quotes';
+  }
+};
+
+// === TAB 4: OFFLINE INDEXEDDB PHONE VAULT ===
+function openVaultDB() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('SnowWhiteVoiceVault', 1);
+    r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains('clips')) r.result.createObjectStore('clips', { keyPath: 'id' }); };
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+async function saveClipToVault(text, mood, blob, fmt = 'wav') {
+  const db = await openVaultDB();
+  await new Promise((res, rej) => {
+    const tx = db.transaction('clips', 'readwrite');
+    tx.objectStore('clips').put({ id: Date.now() + Math.random(), ts: Date.now(), text, mood, blob, fmt });
+    tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
+  });
+  await refreshVault();
+  toast('⭐ Saved privately on phone!');
+}
+async function deleteVaultClip(id) {
+  const db = await openVaultDB();
+  await new Promise((res, rej) => {
+    const tx = db.transaction('clips', 'readwrite');
+    tx.objectStore('clips').delete(id);
+    tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
+  });
+  await refreshVault();
+}
+async function refreshVault() {
+  const db = await openVaultDB();
+  const items = await new Promise((res, rej) => {
+    const tx = db.transaction('clips', 'readonly');
+    const r = tx.objectStore('clips').getAll();
+    r.onsuccess = () => res((r.result || []).sort((a,b) => b.ts - a.ts)); r.onerror = () => rej(r.error);
+  });
+  document.getElementById('vaultEmpty').style.display = items.length ? 'none' : 'block';
+  const list = document.getElementById('vaultList');
+  list.innerHTML = '';
+  items.forEach(it => {
+    const url = URL.createObjectURL(it.blob);
+    const card = document.createElement('div'); card.className = 'item-card';
+    const top = document.createElement('div'); top.className = 'item-top';
+    top.innerHTML = `<b style="color:var(--cyan)">${it.mood}</b><span class="hint">${new Date(it.ts).toLocaleDateString()}</span>`;
+    const txt = document.createElement('div'); txt.textContent = it.text;
+    const aud = document.createElement('audio'); aud.controls = true; aud.playsInline = true; aud.src = url;
+    const row = document.createElement('div'); row.className = 'btn-row';
+    const dl = document.createElement('a'); dl.className = 'mini-btn'; dl.href = url; dl.download = `Snow_${it.id}.${it.fmt||'wav'}`; dl.textContent = '⬇️ Download';
+    const del = document.createElement('button'); del.className = 'mini-btn'; del.textContent = '🗑️ Delete';
+    del.onclick = () => deleteVaultClip(it.id);
+    row.append(dl, del);
+    card.append(top, txt, aud, row);
+    list.append(card);
+  });
+}
+
+document.getElementById('btnSavePhone').onclick = () => {
+  if (!lastSingle) return;
+  saveClipToVault(lastSingle.text, lastSingle.mood, lastSingle.blob, lastSingle.fmt);
+};
+document.getElementById('btnImportAudio').onclick = () => document.getElementById('importFileIn').click();
+document.getElementById('importFileIn').onchange = async e => {
+  for (const f of (e.target.files || [])) {
+    const ext = f.name.split('.').pop() || 'wav';
+    await saveClipToVault(f.name, 'Imported Audio', f, ext);
+  }
+  e.target.value = '';
+};
+
+refreshVault();
+pingServer(true);
+</script>
+</body>
+</html>
